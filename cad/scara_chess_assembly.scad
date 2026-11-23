@@ -30,6 +30,7 @@ show_board   = true;
 show_wall    = true;
 show_king    = true;
 show_base    = true;   // base plate (corner_adapter.scad)
+show_axis    = false;  // red debug marker on the shoulder axis
 base_t       = show_base ? 5 : 0;   // board lies on the plate arms + shims
 king_file    = 4;      // 0..7 = a..h
 king_rank    = 3;      // 0..7 = 1..8
@@ -115,7 +116,7 @@ if (check == "none") {
             color("lightslategray") translate([30 + c[0] * board_size + (c[0] ? -20 : 20),
                                                30 + c[1] * board_size + (c[1] ? -20 : 20), 0]) shim_model();
     }
-    color("red") cylinder(d = 4, h = 150, $fn = 24);   // shoulder axis marker
+    if (show_axis) color("red") cylinder(d = 4, h = 150, $fn = 24);   // shoulder axis marker
 }
 // collision checks: each result must be EMPTY
 if (check == "boom_carriage") column_frame() intersection() { carriage_assembled(z_lift); shoulder_boom_assembled(z_lift); }

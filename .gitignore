@@ -2,15 +2,16 @@
 .venv/
 __pycache__/
 
-# local calibration + sounds
+# local calibration + played games
 calib.npy
-sounds/
+games/
 
 # ESP32 secrets (WiFi password!)
 secrets.h
 
-# KiCad backups and caches
-*-backups/
-fp-info-cache
-*.kicad_prl
 .ruff_cache/
+
+# calibration backups and measurement data (machine-specific)
+calib.npy.*
+src/square_ticks.*.json
+tools/arm_camera_calibration/data/

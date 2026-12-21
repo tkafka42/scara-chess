@@ -1,0 +1,258 @@
+{
+ "a1": {
+  "shoulder": 398,
+  "elbow": 138
+ },
+ "a2": {
+  "shoulder": 420,
+  "elbow": 157
+ },
+ "a3": {
+  "shoulder": 428,
+  "elbow": 177
+ },
+ "a4": {
+  "shoulder": 429,
+  "elbow": 199
+ },
+ "a5": {
+  "shoulder": 426,
+  "elbow": 222
+ },
+ "a6": {
+  "shoulder": 422,
+  "elbow": 247
+ },
+ "a7": {
+  "shoulder": 412,
+  "elbow": 275
+ },
+ "a8": {
+  "shoulder": 403,
+  "elbow": 305
+ },
+ "b1": {
+  "shoulder": 360,
+  "elbow": 155
+ },
+ "b2": {
+  "shoulder": 384,
+  "elbow": 170
+ },
+ "b3": {
+  "shoulder": 397,
+  "elbow": 189
+ },
+ "b4": {
+  "shoulder": 401,
+  "elbow": 209
+ },
+ "b5": {
+  "shoulder": 400,
+  "elbow": 232
+ },
+ "b6": {
+  "shoulder": 397,
+  "elbow": 255
+ },
+ "b7": {
+  "shoulder": 391,
+  "elbow": 281
+ },
+ "b8": {
+  "shoulder": 381,
+  "elbow": 315
+ },
+ "c1": {
+  "shoulder": 332,
+  "elbow": 173
+ },
+ "c2": {
+  "shoulder": 353,
+  "elbow": 186
+ },
+ "c3": {
+  "shoulder": 370,
+  "elbow": 202
+ },
+ "c4": {
+  "shoulder": 374,
+  "elbow": 222
+ },
+ "c5": {
+  "shoulder": 375,
+  "elbow": 244
+ },
+ "c6": {
+  "shoulder": 373,
+  "elbow": 267
+ },
+ "c7": {
+  "shoulder": 369,
+  "elbow": 294
+ },
+ "c8": {
+  "shoulder": 363,
+  "elbow": 325
+ },
+ "d1": {
+  "shoulder": 310,
+  "elbow": 194
+ },
+ "d2": {
+  "shoulder": 328,
+  "elbow": 205
+ },
+ "d3": {
+  "shoulder": 341,
+  "elbow": 221
+ },
+ "d4": {
+  "shoulder": 349,
+  "elbow": 239
+ },
+ "d5": {
+  "shoulder": 352,
+  "elbow": 259
+ },
+ "d6": {
+  "shoulder": 352,
+  "elbow": 280
+ },
+ "d7": {
+  "shoulder": 349,
+  "elbow": 310
+ },
+ "d8": {
+  "shoulder": 342,
+  "elbow": 341
+ },
+ "e1": {
+  "shoulder": 289,
+  "elbow": 217
+ },
+ "e2": {
+  "shoulder": 305,
+  "elbow": 227
+ },
+ "e3": {
+  "shoulder": 318,
+  "elbow": 241
+ },
+ "e4": {
+  "shoulder": 325,
+  "elbow": 258
+ },
+ "e5": {
+  "shoulder": 329,
+  "elbow": 278
+ },
+ "e6": {
+  "shoulder": 329,
+  "elbow": 303
+ },
+ "e7": {
+  "shoulder": 327,
+  "elbow": 331
+ },
+ "e8": {
+  "shoulder": 320,
+  "elbow": 362
+ },
+ "f1": {
+  "shoulder": 271,
+  "elbow": 241
+ },
+ "f2": {
+  "shoulder": 285,
+  "elbow": 250
+ },
+ "f3": {
+  "shoulder": 295,
+  "elbow": 264
+ },
+ "f4": {
+  "shoulder": 303,
+  "elbow": 280
+ },
+ "f5": {
+  "shoulder": 307,
+  "elbow": 300
+ },
+ "f6": {
+  "shoulder": 305,
+  "elbow": 326
+ },
+ "f7": {
+  "shoulder": 304,
+  "elbow": 354
+ },
+ "f8": {
+  "shoulder": 297,
+  "elbow": 388
+ },
+ "g1": {
+  "shoulder": 253,
+  "elbow": 267
+ },
+ "g2": {
+  "shoulder": 262,
+  "elbow": 280
+ },
+ "g3": {
+  "shoulder": 274,
+  "elbow": 290
+ },
+ "g4": {
+  "shoulder": 282,
+  "elbow": 306
+ },
+ "g5": {
+  "shoulder": 285,
+  "elbow": 326
+ },
+ "g6": {
+  "shoulder": 285,
+  "elbow": 351
+ },
+ "g7": {
+  "shoulder": 281,
+  "elbow": 381
+ },
+ "g8": {
+  "shoulder": 272,
+  "elbow": 421
+ },
+ "h1": {
+  "shoulder": 235,
+  "elbow": 297
+ },
+ "h2": {
+  "shoulder": 246,
+  "elbow": 307
+ },
+ "h3": {
+  "shoulder": 253,
+  "elbow": 322
+ },
+ "h4": {
+  "shoulder": 260,
+  "elbow": 336
+ },
+ "h5": {
+  "shoulder": 262,
+  "elbow": 358
+ },
+ "h6": {
+  "shoulder": 261,
+  "elbow": 383
+ },
+ "h7": {
+  "shoulder": 256,
+  "elbow": 416
+ },
+ "h8": {
+  "shoulder": 242,
+  "elbow": 470
+ }
+}

@@ -2,3 +2,4 @@ chess==1.11.2
 numpy==2.5.4
 opencv-python==5.0.0.93
 pyserial==3.5
+scipy==1.18.1

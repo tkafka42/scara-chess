@@ -39,6 +39,9 @@ Needs [OpenSCAD](https://openscad.org/) 2021.01 and the [BOSL2](https://github.c
 | | `05_gripper/gripper_finger.stl` | 3 |
 | | `05_gripper/gripper_servo_arm.stl` | 1 |
 | | `05_gripper/gripper_pad_tpu_x3.stl` | 3 (TPU 95A) |
+| | `05_gripper/gripper_pins.stl` | 4 pins (3 sizes to test, use the one that fits) |
+| | `05_gripper/updated_gripper.stl` | 1 (replacement: longer slider + mirrored ring, one plate) |
+| | `05_gripper/2finger/g2_*.stl` | backup 2-finger parallel gripper (`parts/gripper_2finger.scad`): base, cover, gear, rack ×2, finger_a, finger_b in PLA, tpu_pad ×2 in TPU (slides onto the V-pads from below); M3 ×4 mount, M3 ×4 cover, M2 ×4 finger→rack, M2 gear screw, SG90 screws |
 | Camera | `06_camera/camera_post_foot.stl` | 1 |
 | | `06_camera/camera_corner_block.stl` | 1 |
 | | `06_camera/camera_boom_end.stl` | 1 |

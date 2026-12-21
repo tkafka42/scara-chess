@@ -146,6 +146,9 @@ echo(str("camera_support: CUT post ", round(post_len), ", boom ", round(boom_len
 echo(str("camera_support: post axis at board (", u_post / sqrt(2), ", ", u_post / sqrt(2), "), boom underside ",
          boom_bot, " over table, lens ~", lens_z - board_h, " over board"));
 
-post_foot_model();
-translate([60, 0, 0]) corner_block_model();
-translate([0, 90, 0]) boom_end_model();
+cs_part = "print";              // files that include this one set cs_part = "none"
+if (cs_part == "print") {
+    post_foot_model();
+    translate([60, 0, 0]) corner_block_model();
+    translate([0, 90, 0]) boom_end_model();
+}

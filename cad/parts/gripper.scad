@@ -7,15 +7,15 @@
 //                    "slider"   PETG  1x  lower flange + core, as exported
 //                    "ring"     PETG  1x  upper flange + ear, as exported; pushed onto the core and glued
 //                    "finger"   PETG  3x  flat on its side, as exported
-//                    "arm"      PETG  1x  flat, spline bore up
+//                    "arm"      PETG/PLA 1x  v3 clamp hub, flat, spline bore DOWN on the bed (as exported)
 //                    "pad"      TPU 95A 3x flat, V-groove up; glued into the finger recess
 //                    "assembly" preview (default)
 // Hardware:   4x M3x10 base -> link 2 heat-set inserts (from below)
-//             4x pins cut from 1.75 mm filament (3x finger pivots ~16 long, 1x arm pin ~9 long) in 1.9 holes,
+//             4x pins cut from 1.75 mm filament (3x finger pivots ~16 long, 1x arm pin ~9 long) in 1.9 holes (or printed pins, gripper_pins.scad),
 //                ends melted or glued so they cannot walk out
 //             SG90: NO M2 needed.  2x M3x10 through the flange tabs into 2.6 pilots in the wall (open the SG90's
-//                2.6 tab slots to 3 mm with a drill or file first).  Arm: pressed on the spline + a drop of superglue
-//                (the 2.4 centre hole only takes the SG90's own screw if you ever have one).
+//                2.6 tab slots to 3 mm with a drill or file first).  Arm (v3): slide onto the spline, M3x10 from the outer
+//                side across the clamp hub, then M2x10 into the centre hole (shorten if it bottoms out).  No glue.
 // Assembly:   1. base onto link 2 (4x M3)
 //             2. slider onto the centre post; fingers in with the nose on the lower flange; pivot pins in;
 //                ring onto the core (noses now captured between flange and ring), glue the ring
@@ -47,7 +47,7 @@ lever_l     = 12.5;           // pivot -> nose centre
 nose_d      = 3;
 lever_t     = 2.6;            // thinner than the nose so the tilted lever never binds at the flange rim
 alpha_mid   = 4.4;            // lever is level here (about half closed)
-pin_d       = 1.9;            // 1.75 filament pins
+pin_d       = 1.9;            // pin holes; pins printed (gripper_pins.scad), filament was too tight
 lug_t       = 3;
 lug_gap     = 0.3;
 pad_t       = 2.5;
@@ -163,6 +163,9 @@ module gripper_ring_model() {
         union() {
             cyl(r = flange_r, h = ring_t, anchor = BOTTOM, $fn = 64);
             translate([ear_x[0], ear_y[0], 0]) cube([ear_x[1] - ear_x[0], ear_y[1] - ear_y[0], ear_top - zc]);
+            // web ear -> ring (v1 ear ended 0.5 short of the ring rim = printed as a loose piece): full-height block
+            // standing ON the ring next to the ear, y <= 8.85 keeps it clear of finger 120 (checked: part="ring_check")
+            translate([ear_x[1] - 0.1, ear_y[0], 0]) cube([3.6, 2.3, ear_top - zc]);   // x -10 ... -6.5, on the ring
         }
         down(1) cyl(d = core_d + 0.1, h = 50, anchor = BOTTOM, $fn = 48);
         // horizontal slot for the arm pin
@@ -207,15 +210,67 @@ module spline_test_model() {
         for (k = [0 : i]) zrot(90 + k * 25) right(5) cuboid([1.2, 1, 3 * arm_t]);
     }
 }
-module gripper_arm_model() {   // shaft along z, back face (servo side) z = 0, arm along +x
+// v3 (2026-12-04): v2 (press fit + glue on the 3 mm spline) was not good enough.  Now a CLAMP hub:
+//   - bore 4.9 over the spline, slotted towards local +y (= down, towards the board), M3x10 from the outer side
+//     squeezes it shut (self-taps into the inner jaw)
+//   - hub 8 high: the SG90 centre hole takes an M2x10 from the top (5.2 floor -> ~4.8 into the shaft)
+clamp_h     = 8;              // hub height (local z, away from the servo)
+clamp_bore  = 4.9;
+clamp_slot  = 1.2;
+clamp_jaw   = 10;             // jaws reach local y 0 ... 10 (lowest point stays >= 85 over the board)
+clamp_bolt_y = 7.2;           // clears the arm lever
+// v4 (2026-12-05): the real SG90 shaft tip sits 19 mm over the UNDERSIDE of the flange tabs (model had 12.1:
+//   boss height was never measured).  The hub therefore sits arm_step further out along the shaft; the lever
+//   steps back down to the old plane (pin / ear unchanged) through a web outside the gear boss (r 5.8).
+arm_step    = 8.5;            // measured 19 - modelled 12.1 ~ 7; the 8.5 test arm fitted best
+arm_reach   = arm_r;          // shaft -> pin; the real arm needed more (test plate 18 / 20 / 22)
+arm_web_x   = [7, 11.5];      // web outside the boss
+// v5 (2026-12-08): the hub did not come down far enough onto the shaft -> hub_ext lengthens the hub (and bore)
+//   towards the servo; lever plane / pin unchanged.  Test plate 2 / 3.5 / 5.
+arm_hub_ext  = 0;
+arm_test_ext = [2, 3.5, 5];
+module gripper_arm_model(step = arm_step, label = "", reach = arm_reach, ext = arm_hub_ext) {   // shaft along z, lever plane z 0..arm_t, hub from z = step - ext
     difference() {
-        hull() { cyl(d = 9, h = arm_t, anchor = BOTTOM, $fn = 48); right(arm_r) cyl(d = arm_w, h = arm_t, anchor = BOTTOM, $fn = 32); }
-        spline_socket(spline_bore);
-        cyl(d = m2_screw_d, h = 3 * arm_t, $fn = 24);
-        up(arm_t - m2_head_h) cyl(d = m2_head_d, h = m2_head_h + 1, anchor = BOTTOM, $fn = 32);
-        right(arm_r) cyl(d = pin_d, h = 3 * arm_t, $fn = 16);
+        union() {
+            if (ext > 0) up(step - ext) {
+                cyl(d = 11, h = ext + eps, anchor = BOTTOM, $fn = 48);
+                translate([-6, 0, 0]) cube([12, clamp_jaw, ext + eps]);
+            }
+            up(step) {
+                hull() { cyl(d = 9, h = arm_t, anchor = BOTTOM, $fn = 48); right(arm_web_x[1] - arm_w / 2) cyl(d = arm_w, h = arm_t, anchor = BOTTOM, $fn = 32); }
+                cyl(d = 11, h = clamp_h, anchor = BOTTOM, $fn = 48);
+                translate([-6, 0, 0]) cube([12, clamp_jaw, clamp_h]);
+            }
+            translate([arm_web_x[0], -arm_w / 2, 0]) cube([arm_web_x[1] - arm_web_x[0], arm_w, step + arm_t]);
+            hull() { right(arm_web_x[0] + arm_w / 2) cyl(d = arm_w, h = arm_t, anchor = BOTTOM, $fn = 32); right(reach) cyl(d = arm_w, h = arm_t, anchor = BOTTOM, $fn = 32); }
+        }
+        up(step - ext) {
+            // spline bore (lead-in chamfer), deeper by ext, + M2 centre screw, head on the top face
+            down(eps) cyl(d = clamp_bore, h = ext + grip_servo_spline_h - spline_gap + 0.1 + eps, anchor = BOTTOM, $fn = 48);
+            down(eps) cyl(d1 = clamp_bore + 0.8, d2 = clamp_bore, h = 0.4, anchor = BOTTOM, $fn = 48);
+            // clamp slot over the full hub length
+            translate([-clamp_slot / 2, 0, -1]) cube([clamp_slot, clamp_jaw + 1, ext + clamp_h + 2]);
+        }
+        up(step) {
+            cyl(d = m2_screw_d, h = 3 * clamp_h, $fn = 24);
+            // M3x10 across the jaws, head from the outer side (-x), 2.6 pilot in the inner jaw
+            translate([0, clamp_bolt_y, clamp_h / 2]) {
+                left(eps) yrot(-90) cyl(d = m3_d, h = 10, $fn = 24, anchor = BOTTOM);
+                yrot(90) cyl(d = 2.6, h = 10, $fn = 24, anchor = BOTTOM);
+                translate([-4, 0, 0]) yrot(-90) cyl(d = 6, h = 5, $fn = 32, anchor = BOTTOM);
+            }
+        }
+        right(reach) cyl(d = pin_d, h = 3 * arm_t, $fn = 16);
+        // size label engraved in the lever's servo-side face
+        if (label != "") translate([11, 0, -eps]) linear_extrude(0.5)
+            mirror([1, 0, 0]) text(label, size = 3, halign = "center", valign = "center", font = "Liberation Sans:style=Bold");
     }
 }
+// print: hub top on the bed (bore at the top), lever needs a little support.  Three step sizes to try.
+arm_test_steps = [5.5, 7, 8.5];
+module gripper_arm_print(step, label = "", reach = arm_reach, ext = arm_hub_ext) up(step + clamp_h) xrot(180) gripper_arm_model(step, label, reach, ext);
+arm_test_reach = [18, 20, 22];
+arm_test_reach_pick = 20;     // reach used on the hub-extension test plate
 
 // ---------------------------------------------------------------- TPU pad
 pad_size = [pad_t, finger_w, grip_zone[1] - grip_zone[0]];
@@ -275,7 +330,27 @@ if (part == "assembly") {
 if (part == "base")   xrot(180) gripper_base_model();
 if (part == "slider") gripper_slider_model();
 if (part == "ring")   gripper_ring_model();
+if (part == "ring_mirrored") mirror([0, 1, 0]) gripper_ring_model();   // tab on the other side (built ring came out mirrored)
 if (part == "finger") xrot(90) finger_model();
-if (part == "arm")    gripper_arm_model();
+if (part == "arm")    gripper_arm_print(arm_step);
+if (part == "arm_reach") for (i = [0 : 2]) back(i * 16) gripper_arm_print(arm_step, str(arm_test_reach[i]), arm_test_reach[i]);
+if (part == "arm_ext") for (i = [0 : 2]) back(i * 18) gripper_arm_print(arm_step, str("+", arm_test_ext[i]), arm_test_reach_pick, arm_test_ext[i]);
+if (part == "arm_steps") for (i = [0 : 2]) back(i * 16) gripper_arm_print(arm_test_steps[i], str(arm_test_steps[i]));
+// clamp-hub arm against everything else, at open / half / 15 mm closed: must be EMPTY
+module placed_arm(angle) { translate([shaft_x, arm_back_y, lz(z_s)]) yrot(-arm_ang(angle)) xrot(-90) gripper_arm_model(); }
+if (part == "arm_check") for (angle = [0, alpha_mid, a_15]) intersection() {
+    placed_arm(angle);
+    union() {
+        gripper_base_model();
+        sg90_frame() sg90_dummy();
+        translate([0, 0, lz(slider_z0) + nose_dz(angle)]) { gripper_slider_model(); up(zc) gripper_ring_model(); }
+        for (a = finger_ang) at_finger(a) translate([R_p, 0, lz(z_p)]) yrot(angle) finger_model();
+    }
+}
+if (part == "ring_check") for (angle = [0, alpha_mid, a_15]) intersection() {
+    translate([0, 0, lz(slider_z0) + nose_dz(angle) + zc]) gripper_ring_model();
+    for (a = finger_ang) at_finger(a) translate([R_p, 0, lz(z_p)]) yrot(angle) finger_model();
+}
+if (part == "arm_low") for (angle = [0, a_15]) placed_arm(angle);
 if (part == "spline_test") spline_test_model();
 if (part == "pad")    for (y = [0, 10, 20]) back(y) yrot(-90) gripper_pad_model();

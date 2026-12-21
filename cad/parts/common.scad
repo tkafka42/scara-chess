@@ -64,7 +64,9 @@ grip_servo_shaft_offset = 5.8;    // shaft axis -> nearest housing end
 grip_servo_boss_d       = 11.6;   // round gear boss around the shaft
 grip_servo_boss_h       = 4;      // TODO measure  boss height above the housing top (not in the measurements)
 grip_servo_spline_h     = 3.0;    // spline above the gear boss
-grip_servo_shaft_d      = 4.83;
+grip_servo_ds_total_h   = 29;     // datasheet: bottom -> spline tip (31 with the horn on)
+grip_servo_ds_tab_z     = 16;     // datasheet: bottom -> underside of the flange tabs
+grip_servo_shaft_d      = 4.91;
 // SG90 single-arm horn (the one that comes in the bag)
 grip_horn_hub_d         = 7;      // TODO measure
 grip_horn_hub_h         = 4;      // TODO measure  hub height incl. arm

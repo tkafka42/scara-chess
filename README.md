@@ -14,9 +14,9 @@ A chess robot with a 2-link SCARA arm that plays against you on a real wooden bo
 
 Here's a video of it playing against my brother:
 
-<a href="docs/first_game.mp4"><img src="docs/first_game.webp" width="360" alt="The robot playing its first game"></a>
+<img src="docs/first_game.webp" width="360" alt="The robot playing its first game">
 
-*First game, the game part sped up 40×. Click it for the video.*
+*First game, the game part sped up 40×.*
 
 ## Table of Contents
 
@@ -246,7 +246,7 @@ I did the calculations in `MATH.md` myself (see the photos of my notes); AI chec
 Exceptions, so this stays honest:
 - The self-test loop at the bottom of `kinematics.py` was written with AI help.
 - `servo_settings.py`s self-test written with AI help.
-- For the last part (calibration and getting the robot to play), Claude Code wrote code directly: `beta_chessbot.py`, `fine_tune.py`, `repeat_test.py`, everything in `tools/arm_camera_calibration/`, the backlash and mark correction in `arm.py`, the live calibration in `camera.py`, and removing the sound module. It also designed the 2-finger gripper and the LED ring in `cad/`.
+- The calibration and test scripts at the end (`tools/`, `fine_tune.py`, `repeat_test.py`, `beta_chessbot.py`) were written by Claude Code.
 
 ## License
 

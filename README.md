@@ -8,10 +8,19 @@
 
 A chess robot with a 2-link SCARA arm that plays against you on a real wooden board. A camera watches the board, the program decides on a move, and the arm picks up and places the pieces.
 
-> **Status: work in progress.** The chess logic, camera calibration and arm kinematics work. The mechanical parts are designed and being printed. The ESP32 firmware is not in this repo yet.
+> **Status: done.** The robot plays real games: it sees your move with the camera, Stockfish answers and the arm moves the pieces, captures included.
+
+## Demo
+
+Here's a video of it playing against my brother:
+
+<a href="docs/first_game.mp4"><img src="docs/first_game.webp" width="360" alt="The robot playing its first game"></a>
+
+*First game, the game part sped up 40×. Click it for the video.*
 
 ## Table of Contents
 
+- [Demo](#demo)
 - [How it works](#how-it-works)
 - [Design decisions](#design-decisions)
   - [The board](#the-board)
@@ -21,10 +30,10 @@ A chess robot with a 2-link SCARA arm that plays against you on a real wooden bo
   - [Which of the two IK solutions](#which-of-the-two-ik-solutions)
   - [The Z axis](#the-z-axis)
   - [Seeing the board](#seeing-the-board)
-  - [Sound](#sound)
   - [Parts sourcing](#parts-sourcing)
 - [Hardware](#hardware)
   - [Measured MG996R (calipers)](#measured-mg996r-calipers)
+- [What went wrong (and how I fixed it)](#what-went-wrong-and-how-i-fixed-it)
 - [Project structure](#project-structure)
 - [Math](#math)
 - [Getting started](#getting-started)
@@ -40,11 +49,11 @@ camera ──> move detection ──> chess logic ──> kinematics ──> ser
 (OpenCV)   (compare squares)   (python-chess)  (IK, angles)   (ESP32 + PCA9685)
 ```
 
-1. The camera is calibrated once on the empty board and once on the starting position.
+1. The camera is calibrated once: click the four corners of the board on the live picture.
 2. After every move it checks which squares changed and works out the move.
-3. The chess logic validates the move, and Stockfish (limited to 1500 Elo) picks a reply.
-4. The kinematics turn the target square into shoulder and elbow angles.
-5. A Z axis (rack and pinion) lifts the arm, and the gripper grabs the piece.
+3. The chess logic validates the move, and Stockfish (up to its maximum, 3190 Elo) picks a reply. The robot plays white.
+4. Every square has its own servo positions, measured once with the camera (see [tools/arm_camera_calibration](tools/arm_camera_calibration/)).
+5. A Z axis (rack and pinion) lifts the arm, and the 2-finger gripper grabs the piece.
 
 Special moves are broken into simple pick-and-place actions:
 
@@ -102,14 +111,11 @@ The whole arm moves up and down on a carriage: two 8 mm rods with LM8UU bearings
 - **Gear:** module 1, 64 teeth, pitch radius 32 mm. The height is `Δz = r · Δθ`, so **1° ≈ 0.56 mm** and the 84 mm need **about 150°** of servo travel. A full 180° would give 100 mm.
 - **Load:** torque = weight × radius. With a 32 mm radius, the MG996R (about 10 kg·cm) has plenty of reserve for the arm.
 - The board is 6.13 cm thick, so the column stands on the table and the gripper starts working above that height.
+- **In practice:** the carriage tops out at 76 mm. The arm travels at **72 mm**, 4 mm below the top: a servo that is told to go past a mechanical stop keeps pushing and burns out (that is how I lost one Z servo).
 
 ### Seeing the board
 
 Black pieces on dark squares are hard to tell apart, so the camera does not try to recognise every piece. It is calibrated on the empty board and on the starting position, then only checks **which squares changed** after a move. Since the program always knows the current position, this is enough to work out the move. Coloured dots on the pieces are plan B, if this turns out to be unreliable.
-
-### Sound
-
-The menu and moves get sound through a DFPlayer Mini. I connected my power supply the wrong way round once and burned its built-in amplifier. The DAC output still worked, so I built my own **single-transistor amplifier** (2N2222A, voltage divider bias, emitter resistor with bypass capacitor, potentiometer for volume) on a perfboard.
 
 ### Parts sourcing
 
@@ -123,9 +129,9 @@ Since July 2026 the EU charges an extra import fee on every item in small parcel
 | PCA9685 | 16-channel servo driver |
 | 3× MG996R | shoulder, elbow, Z axis |
 | SG90 | gripper |
+| Adjustable power supply 3–12 V / 5 A, set to 6.0 V | servo power, wired straight to the PCA9685 |
 | 2× 8 mm rods, 4× LM8UU, 4× SK8 | Z axis guide |
 | 608ZZ bearings | shoulder and elbow |
-| DFPlayer Mini + transistor amp | sound |
 | OLED 0.96" + buttons | menu |
 | USB webcam | board recognition |
 | 3D-printed parts (PETG / PLA) | column, carriage, arm, gripper, electronics box |
@@ -140,17 +146,35 @@ Since July 2026 the EU charges an extra import fee on every item in small parcel
 | Shaft | Ø5.75 × 5.8, 8.6 from the body edge |
 | Round horn | Ø20.9, 2.3 thick, hub Ø8.7 × 3.2, 4 holes Ø1.5 on Ø14.3 |
 
+## What went wrong (and how I fixed it)
+
+For about two months the arm "never went exactly to a1": it shook, landed somewhere different every time and sometimes did not move at all. The code and the design were fine. The real causes:
+
+- **Weak power.** The servos ran from an LM2596 step-down module, which can give about 2 A. Shoulder and elbow starting together need 3–5 A for a moment, so the voltage dropped, the servos went weak and the ESP32 sometimes restarted mid-move. **Fix:** a 5 A power supply at 6.0 V straight to the PCA9685, the ESP32 on USB only, servo power not through the breadboard.
+- **Loose breadboard wires.** Some ground and signal wires had come out of the breadboard.
+- **Calibration by eye.** My hand-made marks were taken while the power was unstable and were 2–4 cm off. **Fix:** an ArUco marker on the arm and the camera measured all 64 squares; two squares nudged dead centre by eye gave the offset between marker and gripper.
+- **Speed.** The arm was fast enough to fling pieces off. It now moves at a third of the old speed and waits for the swing to settle before going down.
+
+`src/repeat_test.py` checks with the camera whether the arm lands on the same spot every time. After the power fix: within about ±3 mm.
+
 ## Project structure
 
 | File | What it does |
 |---|---|
-| `src/chessbot.py` | main program (work in progress) |
+| `src/chessbot.py` | main program: menu, game loop, Stockfish, end of game, safe shutdown |
+| `src/beta_chessbot.py` | same game, but every move is confirmed with Enter on the laptop; saves the game, `--resume` |
+| `src/fine_tune.py` | nudge single squares, the box or the reserve dead centre by eye |
+| `src/repeat_test.py` | camera test: does the arm land on the same spot every time, does it shake? |
+| `tools/arm_camera_calibration/` | how all 64 squares were measured with the camera |
 | `src/camera.py` | camera calibration and move detection |
+| `src/move_planner.py` | chess move → pick-and-place actions (capture, castling, en passant, promotion) |
+| `src/arm.py` | pick and place, park position, smooth motion |
+| `src/robot_link.py` | serial link to the ESP32: commands, answers and button events |
+| `src/calibrate.py` | interactive tool to find offsets, limits, heights and positions |
 | `src/kinematics.py` | square → coordinates, inverse and forward kinematics, self test |
 | `src/play_in_terminal.py` | play against the bot in the terminal, without hardware |
 | `src/servo_settings.py` | joint angles → servo angles → PCA9685 ticks, limit checks |
-| `firmware/` | ESP32 sketches (servo bridge) |
-| `hardware/pcb/` | KiCad PCB design (not started yet) |
+| `firmware/chessbot/` | ESP32 firmware: servos, OLED menu, buttons, serial protocol |
 | `docs/` | notes, sketches, photos |
 
 ## Math
@@ -169,6 +193,24 @@ pip install -r requirements.txt
 
 python src/kinematics.py        # self test, should print 64/64 ok
 python src/play_in_terminal.py  # play without the robot
+
+python src/chessbot.py --dry-run   # whole program without robot and camera
+python src/camera.py --calibrate    # calibrate the camera: click a1, h1, h8, a8 on the live picture
+python src/calibrate.py            # calibrate the arm, copy the printed values into the code
+python src/repeat_test.py          # camera check: does the arm land on the same spot every time?
+python src/fine_tune.py c3 f6      # nudge single squares dead centre by eye (a/d shoulder, w/s elbow, ok)
+python src/arm.py --robot          # test: e2 -> e4, d5 -> box, reserve -> a8
+python src/chessbot.py --keyboard  # play with the robot, type your moves
+python src/chessbot.py             # play with the robot and the camera
+python src/beta_chessbot.py        # same, but confirm every move with Enter on the laptop
+python src/beta_chessbot.py --resume   # continue a stopped game
+```
+
+The firmware needs the libraries **Adafruit PWM Servo Driver**, **Adafruit SSD1306** and **Adafruit GFX**:
+
+```bash
+arduino-cli compile -b esp32:esp32:esp32 firmware/chessbot
+arduino-cli upload -b esp32:esp32:esp32 -p /dev/ttyUSB0 firmware/chessbot
 ```
 
 ## Roadmap
@@ -176,18 +218,20 @@ python src/play_in_terminal.py  # play without the robot
 - [x] Chess logic with python-chess
 - [x] Camera calibration
 - [x] Inverse and forward kinematics, tested on all 64 squares
-- [x] Sound output (DFPlayer + self-built transistor amplifier)
 - [x] Z axis designed (column, carriage, rack, gear)
-- [ ] Servo control: angle → PWM, calibration per servo
-- [ ] Positions for the capture box, reserve and park position
-- [ ] Shoulder boom, arm links and gripper
-- [ ] ESP32 firmware: menu, sound, servo commands
-- [ ] Smooth motion (interpolation between start and target)
-- [ ] Later: Raspberry Pi 5 instead of laptop + ESP32, with a custom HAT PCB in KiCad
+- [x] Servo control: angle → PWM, calibration per servo
+- [x] Shoulder boom, arm links and 2-finger gripper
+- [x] ESP32 firmware: menu, servo commands
+- [x] Smooth motion (interpolation between start and target)
+- [x] Stable servo power
+- [x] All 64 squares calibrated with the camera
+- [x] Capture box position
+- [x] First real game against the robot
+- [ ] Reserve position for promotions (set it with `python src/fine_tune.py reserve`)
 
 ## CAD files
 
-The CAD files for the robot (column, carriage, arm, gripper, electronics box) will be published here once everything is modelled and tested.
+The OpenSCAD files and STLs for the robot (column, carriage, arm, gripper, camera holder, LED ring) are in [cad/](cad/).
 
 ## How I use AI in this project
 
@@ -197,11 +241,12 @@ I write the code for this project myself. I use AI (Claude) as a tutor and revie
 - **Optimization:** suggestions for cleaner structure and naming
 - **Research:** datasheets, wiring, libraries, concepts
 
-I did the calculations in `MATH.md` myself (see the photos of my notes); AI checked them and pointed out mistakes. Some design ideas came out of those discussions, for example stacking the links, the transistor amplifier circuit and the gear/rack geometry for the Z axis.
+I did the calculations in `MATH.md` myself (see the photos of my notes); AI checked them and pointed out mistakes. Some design ideas came out of those discussions, for example stacking the links and the gear/rack geometry for the Z axis.
 
 Exceptions, so this stays honest:
 - The self-test loop at the bottom of `kinematics.py` was written with AI help.
 - `servo_settings.py`s self-test written with AI help.
+- For the last part (calibration and getting the robot to play), Claude Code wrote code directly: `beta_chessbot.py`, `fine_tune.py`, `repeat_test.py`, everything in `tools/arm_camera_calibration/`, the backlash and mark correction in `arm.py`, the live calibration in `camera.py`, and removing the sound module. It also designed the 2-finger gripper and the LED ring in `cad/`.
 
 ## License
 
